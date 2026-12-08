@@ -10,21 +10,21 @@
 
 # 上流 code-interpreter (LibreChat-AI/code-interpreter)
 CODEAPI_UPSTREAM_REPO=https://github.com/LibreChat-AI/code-interpreter.git
-CODEAPI_UPSTREAM_SHA=c7bf37d6977dffcccc687e29c0b1514036c24e63
-CODEAPI_IMAGE_TAG=sha-c7bf37d6977dffcccc687e29c0b1514036c24e63
+CODEAPI_UPSTREAM_SHA=f41699b589f77c711c902350a47f6abd048e7c2e
+CODEAPI_IMAGE_TAG=sha-f41699b589f77c711c902350a47f6abd048e7c2e
 
 # 上流公式 GHCR イメージ（5サービス）
-CODEAPI_API_IMAGE=ghcr.io/librechat-ai/code-interpreter-api:sha-c7bf37d6977dffcccc687e29c0b1514036c24e63
-CODEAPI_WORKER_IMAGE=ghcr.io/librechat-ai/code-interpreter-worker:sha-c7bf37d6977dffcccc687e29c0b1514036c24e63
-CODEAPI_FILE_SERVER_IMAGE=ghcr.io/librechat-ai/code-interpreter-file-server:sha-c7bf37d6977dffcccc687e29c0b1514036c24e63
-CODEAPI_EGRESS_GATEWAY_IMAGE=ghcr.io/librechat-ai/code-interpreter-egress-gateway:sha-c7bf37d6977dffcccc687e29c0b1514036c24e63
-CODEAPI_TOOL_CALL_SERVER_IMAGE=ghcr.io/librechat-ai/code-interpreter-tool-call-server:sha-c7bf37d6977dffcccc687e29c0b1514036c24e63
+CODEAPI_API_IMAGE=ghcr.io/librechat-ai/code-interpreter-api:sha-f41699b589f77c711c902350a47f6abd048e7c2e
+CODEAPI_WORKER_IMAGE=ghcr.io/librechat-ai/code-interpreter-worker:sha-f41699b589f77c711c902350a47f6abd048e7c2e
+CODEAPI_FILE_SERVER_IMAGE=ghcr.io/librechat-ai/code-interpreter-file-server:sha-f41699b589f77c711c902350a47f6abd048e7c2e
+CODEAPI_EGRESS_GATEWAY_IMAGE=ghcr.io/librechat-ai/code-interpreter-egress-gateway:sha-f41699b589f77c711c902350a47f6abd048e7c2e
+CODEAPI_TOOL_CALL_SERVER_IMAGE=ghcr.io/librechat-ai/code-interpreter-tool-call-server:sha-f41699b589f77c711c902350a47f6abd048e7c2e
 
 # 自前ビルド Sandbox Runner（GitHub Actions CI より GHCR へ自動公開）
 # KVM 対応ホスト用 (MicroVM)
-SANDBOX_RUNNER_KVM_IMAGE=ghcr.io/chottokun/librechat-rce-stack/sandbox-runner:c7bf37d-ja1
+SANDBOX_RUNNER_KVM_IMAGE=ghcr.io/chottokun/librechat-rce-stack/sandbox-runner:f41699b-ja1
 # 非KVM ホスト用 (NsJail Direct)
-SANDBOX_RUNNER_DIRECT_IMAGE=ghcr.io/chottokun/librechat-rce-stack/sandbox-runner-direct:c7bf37d-ja1
+SANDBOX_RUNNER_DIRECT_IMAGE=ghcr.io/chottokun/librechat-rce-stack/sandbox-runner-direct:f41699b-ja1
 
 # LibreChat コア（Ed25519 JWT 対応済み 安定版）
 LIBRECHAT_IMAGE=ghcr.io/danny-avila/librechat:v0.8.8-rc4
