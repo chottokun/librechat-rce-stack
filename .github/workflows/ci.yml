@@ -5,6 +5,10 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+  workflow_run:
+    workflows: ["Build & Publish Sandbox Runner"]
+    types: [completed]
+    branches: [ "main" ]
   workflow_dispatch:
 
 permissions:
@@ -14,9 +18,23 @@ jobs:
   static-checks:
     name: Lint & Unit Validation
     runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_run'
+    outputs:
+      image_changed: ${{ steps.changes.outputs.image_changed }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Detect Sandbox Image Changes
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" = "push" ] && git diff --name-only HEAD~1 HEAD | grep -qE '^(sandbox/|upstream\.lock|\.github/workflows/sandbox-image\.yml$)'; then
+            echo "image_changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "image_changed=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Install Lint Tools
         run: |
@@ -50,10 +68,17 @@ jobs:
     name: Full Stack E2E Validation
     runs-on: ubuntu-latest
     needs: static-checks
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: |
+      always() && (
+        (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success') ||
+        (github.event_name == 'workflow_dispatch' && needs.static-checks.result == 'success') ||
+        (github.event_name == 'push' && needs.static-checks.result == 'success' && needs.static-checks.outputs.image_changed != 'true')
+      )
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
 
       - name: Run One-Command Setup (Direct Mode)
         run: |

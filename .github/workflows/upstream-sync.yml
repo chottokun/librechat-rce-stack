@@ -36,9 +36,10 @@ jobs:
         if: steps.sync.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@v8
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
           commit-message: "chore(upstream): sync code-interpreter to ${{ steps.sync.outputs.new_sha }}"
-          branch: "automation/upstream-sync-${{ steps.sync.outputs.new_sha }}"
+          branch: "automation/upstream-sync"
+          delete-branch: true
           title: "chore(upstream): update code-interpreter to ${{ steps.sync.outputs.new_sha }}"
           body: |
             ## Automated Upstream Update
@@ -47,6 +48,7 @@ jobs:
 
             - **Previous SHA**: `${{ steps.sync.outputs.old_sha }}`
             - **New SHA**: `${{ steps.sync.outputs.new_sha }}`
+            - **Upstream Diff**: https://github.com/LibreChat-AI/code-interpreter/compare/${{ steps.sync.outputs.old_sha }}...${{ steps.sync.outputs.new_sha }}
             - **Patch Status**: `sandbox/patches/0001-ja-extras.patch` applied cleanly.
 
             CI will build, security scan with Trivy, and verify the new stack automatically.
