@@ -42,12 +42,17 @@ git clone --depth 1 "${UPSTREAM_REPO}" "${WORK_DIR}/code-interpreter"
     cd "${WORK_DIR}/code-interpreter"
     git fetch --depth 1 origin "${LATEST_SHA}"
     git checkout "${LATEST_SHA}"
-    if ! git apply --check "${PROJECT_ROOT}/sandbox/patches/0001-ja-extras.patch"; then
-        die "Patch 0001-ja-extras.patch failed to apply to upstream ${LATEST_SHA}! Manual intervention required."
-    fi
+    # sandbox/patches/*.patch の全パッチを適用順どおりに検証する
+    for patch_file in "${PROJECT_ROOT}/sandbox/patches/"*.patch; do
+        if [[ -f "${patch_file}" ]]; then
+            if ! git apply "${patch_file}"; then
+                die "Patch $(basename "${patch_file}") failed to apply to upstream ${LATEST_SHA}! Manual intervention required."
+            fi
+        fi
+    done
 )
 
-log_success "Patch applied cleanly to new upstream SHA ${LATEST_SHA}"
+log_success "All patches applied cleanly to new upstream SHA ${LATEST_SHA}"
 
 # upstream.lock の SHA とタグを更新
 sed -i "s|^CODEAPI_UPSTREAM_SHA=.*|CODEAPI_UPSTREAM_SHA=${LATEST_SHA}|" "${LOCK_FILE}"
