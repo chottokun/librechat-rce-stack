@@ -33,6 +33,22 @@ if [[ "${CURRENT_SHA}" == "${LATEST_SHA}" ]]; then
     exit 0
 fi
 
+# 上流公式 GHCR イメージ（5サービス）すべてが公開済みか確認する
+# docs/compose のみのコミットでは公式イメージが公開されないため、未公開 SHA の取り込みを防止する
+log_info "Verifying upstream GHCR image availability for sha-${LATEST_SHA}..."
+GHCR_SERVICES=(api worker file-server egress-gateway tool-call-server)
+for svc in "${GHCR_SERVICES[@]}"; do
+    token=$(curl -sf "https://ghcr.io/token?scope=repository:librechat-ai/code-interpreter-${svc}:pull" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+    if [[ -z "${token}" ]] || ! curl -sfI \
+        -H "Authorization: Bearer ${token}" \
+        -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json" \
+        "https://ghcr.io/v2/librechat-ai/code-interpreter-${svc}/manifests/sha-${LATEST_SHA}" >/dev/null; then
+        log_warn "Upstream GHCR image code-interpreter-${svc}:sha-${LATEST_SHA} is not published. Skipping sync."
+        exit 0
+    fi
+done
+log_success "All 5 upstream GHCR images verified for sha-${LATEST_SHA}"
+
 log_info "New upstream version detected! Verifying patch compatibility..."
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "${WORK_DIR}"' EXIT
