@@ -49,7 +49,7 @@ jobs:
             - **Previous SHA**: `${{ steps.sync.outputs.old_sha }}`
             - **New SHA**: `${{ steps.sync.outputs.new_sha }}`
             - **Upstream Diff**: https://github.com/LibreChat-AI/code-interpreter/compare/${{ steps.sync.outputs.old_sha }}...${{ steps.sync.outputs.new_sha }}
-            - **Patch Status**: `sandbox/patches/0001-ja-extras.patch` applied cleanly.
+            - **Patch Status**: All patches in `sandbox/patches/*.patch` applied cleanly.
 
             CI will build, security scan with Trivy, and verify the new stack automatically.
             Please review and merge manually.
