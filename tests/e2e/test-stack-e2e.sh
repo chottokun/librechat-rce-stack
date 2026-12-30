@@ -14,19 +14,29 @@ source "${PROJECT_ROOT}/scripts/lib/common.sh"
 require_cmd curl
 require_cmd docker
 
-log_info "=== E2E Test 1: Nginx TLS 終端 & ヘルスチェック ==="
-HTTP_CODE=$(curl -k -s -o /dev/null -w "%{http_code}" https://127.0.0.1/nginx-health)
-if [[ "${HTTP_CODE}" != "200" ]]; then
-    die "Nginx healthcheck failed with HTTP status ${HTTP_CODE}"
+# Nginx 公開ポートの解決（環境変数 > .env > デフォルト 80/443）
+if [[ -z "${NGINX_HTTP_PORT:-}" && -f "${PROJECT_ROOT}/.env" ]]; then
+    NGINX_HTTP_PORT=$(grep -E "^NGINX_HTTP_PORT=" "${PROJECT_ROOT}/.env" | cut -d'=' -f2- || true)
 fi
-log_success "PASS: Nginx TLS & healthcheck endpoint verified (HTTP 200)"
+if [[ -z "${NGINX_HTTPS_PORT:-}" && -f "${PROJECT_ROOT}/.env" ]]; then
+    NGINX_HTTPS_PORT=$(grep -E "^NGINX_HTTPS_PORT=" "${PROJECT_ROOT}/.env" | cut -d'=' -f2- || true)
+fi
+NGINX_HTTP_PORT="${NGINX_HTTP_PORT:-80}"
+NGINX_HTTPS_PORT="${NGINX_HTTPS_PORT:-443}"
+
+log_info "=== E2E Test 1: Nginx TLS 終端 & ヘルスチェック ==="
+HTTP_CODE=$(curl -k -s -o /dev/null -w "%{http_code}" "https://127.0.0.1:${NGINX_HTTPS_PORT}/nginx-health")
+if [[ "${HTTP_CODE}" != "200" ]]; then
+    die "Nginx healthcheck failed with HTTP status ${HTTP_CODE} (port ${NGINX_HTTPS_PORT})"
+fi
+log_success "PASS: Nginx TLS & healthcheck endpoint verified (HTTP 200 on port ${NGINX_HTTPS_PORT})"
 
 log_info "=== E2E Test 2: HTTP から HTTPS へのリダイレクト検証 ==="
-REDIRECT_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1/)
+REDIRECT_CODE=$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:${NGINX_HTTP_PORT}/")
 if [[ "${REDIRECT_CODE}" != "301" ]]; then
-    die "HTTP redirect expected 301, got ${REDIRECT_CODE}"
+    die "HTTP redirect expected 301, got ${REDIRECT_CODE} (port ${NGINX_HTTP_PORT})"
 fi
-log_success "PASS: HTTP -> HTTPS redirect verified (HTTP 301)"
+log_success "PASS: HTTP -> HTTPS redirect verified (HTTP 301 on port ${NGINX_HTTP_PORT})"
 
 log_info "=== E2E Test 3: CodeAPI ゼロトラスト認証 (無認証アクセスの拒絶) ==="
 # rce-isolated ネットワーク内部の code-api に直接無認証リクエストを送信
