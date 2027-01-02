@@ -2,15 +2,14 @@ diff --git a/api/Dockerfile b/api/Dockerfile
 index e7dbcc4..606177f 100644
 --- a/api/Dockerfile
 +++ b/api/Dockerfile
-@@ -81,7 +81,8 @@ RUN mkdir -p /pkgs
+@@ -80,6 +80,7 @@
  
+ RUN mkdir -p /pkgs
+ 
++COPY docker/requirements-extra.txt* /
  COPY docker/python-runtime /python-runtime
  COPY docker/artifact-runtime /artifact-runtime
  COPY docker/package-init.sh /package-init.sh
-+COPY docker/requirements-extra.txt* /
- COPY javascript-packages.txt /javascript-packages.txt
- RUN chmod +x /package-init.sh && FORCE_REBUILD=true /package-init.sh
- 
 @@ -106,6 +107,7 @@ RUN apt-get update && \
      poppler-utils \
      fonts-dejavu \
